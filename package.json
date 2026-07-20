@@ -1,0 +1,13 @@
+{
+  "name": "editable-html-slides",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Add reusable presentation controls and in-browser editing to any HTML slide deck.",
+  "scripts": {
+    "inject": "node scripts/inject-runtime.mjs",
+    "verify": "node scripts/verify-deck.mjs",
+    "demo": "node scripts/inject-runtime.mjs examples/basic-deck.html --output examples/basic-deck-editable.html && node scripts/verify-deck.mjs examples/basic-deck-editable.html"
+  },
+  "license": "MIT"
+}

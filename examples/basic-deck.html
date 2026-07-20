@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Editable HTML Slides Demo</title>
+  <style>
+    :root {
+      --ink: #15234a;
+      --paper: #f4efe3;
+      --accent: #f2c94c;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #16213d;
+    }
+
+    #deckStage {
+      position: absolute;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: var(--paper);
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 130px 150px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 260ms ease;
+    }
+
+    .slide.active,
+    .slide.visible {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .slide:nth-child(2) {
+      background: var(--ink);
+    }
+
+    .slide:nth-child(2) h1,
+    .slide:nth-child(2) p {
+      color: #fff;
+    }
+
+    h1 {
+      max-width: 1300px;
+      margin: 0 0 34px;
+      color: var(--ink);
+      font: 700 104px/1.08 Georgia, serif;
+    }
+
+    p {
+      max-width: 1180px;
+      margin: 0;
+      color: #53607a;
+      font: 400 38px/1.55 system-ui, sans-serif;
+    }
+
+    .accent {
+      color: #2851d8;
+    }
+
+    .shape {
+      width: 430px;
+      height: 260px;
+      margin-top: 70px;
+      background: var(--accent);
+      border: 4px solid var(--ink);
+    }
+
+    .slide-number {
+      position: absolute;
+      right: 80px;
+      bottom: 60px;
+      color: currentColor;
+      font: 700 28px/1 system-ui, sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <div id="deckStage">
+    <section class="slide active visible">
+      <h1>任何 HTML 演示稿，<span class="accent">都可以增强</span></h1>
+      <p>注入播放、全屏、文字编辑、图片替换和页面管理功能，同时保留原有设计。</p>
+      <div class="shape" aria-label="示例视觉元素"></div>
+      <div class="slide-number">01</div>
+    </section>
+
+    <section class="slide">
+      <h1>设计与运行时，彼此独立</h1>
+      <p>演示稿可以来自任意工具。这个项目只负责稳定、可复用的播放与编辑层。</p>
+      <div class="slide-number">02</div>
+    </section>
+  </div>
+</body>
+</html>

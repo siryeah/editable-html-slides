@@ -1,0 +1,4 @@
+interface:
+  display_name: "Editable HTML Slides"
+  short_description: "为 HTML PPT 注入通用播放、全屏和浏览器内编辑能力"
+  default_prompt: "请为这个 HTML PPT 注入通用播放、全屏、文字编辑、图片替换和页面删除功能，并保留原有设计。"

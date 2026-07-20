@@ -1,0 +1,316 @@
+/* Editable HTML Slides runtime UI. Keep all selectors prefixed with ehs-. */
+:root {
+  --ehs-ink: #ffffff;
+  --ehs-panel: rgba(18, 28, 52, 0.92);
+  --ehs-panel-soft: rgba(18, 28, 52, 0.72);
+  --ehs-accent: #f2c94c;
+  --ehs-danger: #dc4c4c;
+  --ehs-success: #4ecb8d;
+  --ehs-border: rgba(255, 255, 255, 0.22);
+}
+
+.ehs-runtime-ui,
+.ehs-runtime-ui * {
+  box-sizing: border-box;
+  letter-spacing: 0;
+}
+
+.ehs-controls {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  z-index: 2147483000;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 7px 12px;
+  color: var(--ehs-ink);
+  font: 600 14px/1.2 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--ehs-panel-soft);
+  border: 1px solid var(--ehs-border);
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(12px);
+  transform: translateX(-50%);
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.ehs-controls button,
+.ehs-edit-action-bar button,
+.ehs-image-toolbar button,
+.ehs-modal button,
+.ehs-edit-toggle {
+  min-width: 44px;
+  min-height: 32px;
+  padding: 6px 10px;
+  color: inherit;
+  font: inherit;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.ehs-controls button:hover,
+.ehs-edit-action-bar button:hover,
+.ehs-image-toolbar button:hover,
+.ehs-modal button:hover,
+.ehs-edit-toggle:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--ehs-border);
+}
+
+.ehs-controls button:disabled,
+.ehs-edit-action-bar button:disabled,
+.ehs-image-toolbar button:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.ehs-progress-track {
+  width: min(24vw, 260px);
+  height: 4px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+}
+
+.ehs-progress-fill {
+  width: 0;
+  height: 100%;
+  background: var(--ehs-accent);
+  border-radius: inherit;
+  transition: width 220ms ease;
+}
+
+.ehs-page-indicator {
+  min-width: 56px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+body.ehs-hide-controls-fullscreen.ehs-is-fullscreen .ehs-controls,
+:fullscreen body.ehs-hide-controls-fullscreen .ehs-controls {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 18px);
+}
+
+.ehs-edit-hotzone {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483002;
+  width: 72px;
+  height: 72px;
+}
+
+.ehs-edit-toggle {
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  z-index: 2147483003;
+  min-width: 40px;
+  color: var(--ehs-ink);
+  background: var(--ehs-panel);
+  border-color: var(--ehs-border);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-8px);
+  transition: opacity 150ms ease, transform 150ms ease;
+}
+
+.ehs-edit-hotzone:hover + .ehs-edit-toggle,
+.ehs-edit-toggle:hover,
+.ehs-edit-toggle.ehs-show,
+body.ehs-edit-mode .ehs-edit-toggle {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.ehs-edit-toggle.ehs-active {
+  color: #182445;
+  background: var(--ehs-accent);
+  border-color: var(--ehs-accent);
+}
+
+.ehs-edit-action-bar {
+  position: fixed;
+  top: 14px;
+  left: 68px;
+  z-index: 2147483003;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 4px 8px;
+  color: var(--ehs-ink);
+  font: 600 14px/1.2 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--ehs-panel);
+  border: 1px solid var(--ehs-border);
+  border-radius: 7px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+body.ehs-edit-mode .ehs-edit-action-bar {
+  display: flex;
+}
+
+.ehs-edit-action-bar .ehs-delete-slide,
+.ehs-modal .ehs-confirm-delete {
+  color: #fff;
+  background: var(--ehs-danger);
+}
+
+.ehs-edit-status {
+  max-width: 340px;
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.78);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ehs-edit-status.ehs-success {
+  color: var(--ehs-success);
+}
+
+.ehs-edit-status.ehs-error {
+  color: #ff9b9b;
+}
+
+body.ehs-edit-mode [contenteditable="true"] {
+  cursor: text;
+  outline: 1px dashed rgba(40, 81, 216, 0.34);
+  outline-offset: 3px;
+}
+
+body.ehs-edit-mode [contenteditable="true"]:focus {
+  outline: 3px solid rgba(40, 81, 216, 0.72);
+  outline-offset: 4px;
+}
+
+body.ehs-edit-mode img {
+  cursor: pointer;
+}
+
+.ehs-image-selected {
+  outline: 4px solid var(--ehs-accent) !important;
+  outline-offset: 4px !important;
+}
+
+img[data-ehs-deleted="true"] {
+  opacity: 0.16 !important;
+  filter: grayscale(1);
+}
+
+.ehs-image-toolbar {
+  position: fixed;
+  z-index: 2147483004;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  color: var(--ehs-ink);
+  font: 600 14px/1.2 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--ehs-panel);
+  border: 1px solid var(--ehs-border);
+  border-radius: 7px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.24);
+}
+
+.ehs-image-toolbar.ehs-show {
+  display: flex;
+}
+
+.ehs-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483005;
+  display: none;
+  place-items: center;
+  padding: 24px;
+  background: rgba(5, 10, 24, 0.66);
+  backdrop-filter: blur(6px);
+}
+
+.ehs-modal.ehs-show {
+  display: grid;
+}
+
+.ehs-modal-dialog {
+  width: min(460px, 100%);
+  padding: 24px;
+  color: #17213b;
+  font: 400 16px/1.55 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.3);
+}
+
+.ehs-modal-dialog h3 {
+  margin: 0 0 10px;
+  font-size: 22px;
+}
+
+.ehs-modal-dialog p {
+  margin: 0;
+  color: #53607a;
+}
+
+.ehs-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.ehs-modal-actions button {
+  color: #17213b;
+  border-color: rgba(23, 33, 59, 0.18);
+}
+
+.ehs-modal-actions .ehs-confirm-delete {
+  color: #fff;
+  border-color: var(--ehs-danger);
+}
+
+body.ehs-modal-open {
+  overflow: hidden;
+}
+
+@media (max-width: 720px) {
+  .ehs-controls {
+    bottom: 10px;
+    gap: 5px;
+    min-height: 42px;
+    padding: 5px 7px;
+  }
+
+  .ehs-controls button {
+    min-width: 36px;
+    padding-inline: 7px;
+  }
+
+  .ehs-progress-track {
+    width: 72px;
+  }
+
+  .ehs-edit-action-bar {
+    right: 10px;
+    left: 62px;
+  }
+
+  .ehs-edit-status {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ehs-controls,
+  .ehs-edit-toggle,
+  .ehs-progress-fill {
+    transition: none !important;
+  }
+}
