@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const skillDir = path.resolve(scriptDir, "..");
 
@@ -97,6 +97,7 @@ function hasDataAttribute(html, attribute) {
 }
 
 function detectStageSelector(html) {
+  if (hasDataAttribute(html, "data-ehs-stage")) return "[data-ehs-stage]";
   if (hasId(html, "deckStage")) return "#deckStage";
   if (hasDataAttribute(html, "data-deck-stage")) return "[data-deck-stage]";
   if (hasClass(html, "deck-stage")) return ".deck-stage";
@@ -105,6 +106,7 @@ function detectStageSelector(html) {
 }
 
 function detectSlideSelector(html) {
+  if (hasDataAttribute(html, "data-ehs-slide")) return "[data-ehs-slide]";
   if (hasClass(html, "slide")) return ".slide";
   if (hasDataAttribute(html, "data-slide")) return "[data-slide]";
   if (hasClass(html, "presentation-slide")) return ".presentation-slide";
@@ -121,8 +123,21 @@ function countSlides(html, selector) {
       return classes.includes(className);
     }).length;
   }
+  if (selector === "[data-ehs-slide]") return (html.match(/\bdata-ehs-slide(?:=["'][^"']*["'])?/gi) || []).length;
   if (selector === "[data-slide]") return (html.match(/\bdata-slide(?:=["'][^"']*["'])?/gi) || []).length;
   return null;
+}
+
+function detectPotentialConflicts(html) {
+  const checks = [
+    ["fullscreen", /requestFullscreen|fullscreenchange/i],
+    ["keyboard navigation", /addEventListener\s*\(\s*["']keydown["']/i],
+    ["wheel navigation", /addEventListener\s*\(\s*["']wheel["']/i],
+    ["touch navigation", /addEventListener\s*\(\s*["']touchstart["']/i]
+  ];
+  return checks
+    .filter(([, pattern]) => pattern.test(html))
+    .map(([label]) => `Source may already implement ${label}; review for duplicate handlers`);
 }
 
 function removeExistingRuntime(html) {
@@ -159,10 +174,11 @@ async function main() {
   }
 
   html = removeExistingRuntime(html);
+  const warnings = detectPotentialConflicts(html);
   const stageSelector = args.stageSelector || detectStageSelector(html);
   const slideSelector = args.slideSelector || detectSlideSelector(html);
-  if (!stageSelector) throw new Error("Could not detect a stage. Add #deckStage or pass --stage-selector");
-  if (!slideSelector) throw new Error("Could not detect slides. Add .slide or pass --slide-selector");
+  if (!stageSelector) throw new Error("Could not detect a stage. Add [data-ehs-stage] or pass --stage-selector");
+  if (!slideSelector) throw new Error("Could not detect slides. Add [data-ehs-slide] or pass --slide-selector");
   const detectedSlideCount = countSlides(html, slideSelector);
 
   const css = await fs.readFile(path.join(skillDir, "assets", "ppt-runtime.css"), "utf8");
@@ -196,7 +212,8 @@ async function main() {
     slideSelector,
     slideCount: detectedSlideCount,
     editor: args.enableEditor,
-    mode: args.inPlace ? "in-place" : "new-file"
+    mode: args.inPlace ? "in-place" : "new-file",
+    warnings
   }, null, 2));
 }
 

@@ -90,6 +90,9 @@ async function main() {
 
   const input = path.resolve(inputArg);
   const html = await fs.readFile(input, "utf8");
+  const selectorMarkup = html
+    .replace(/<script\b[\s\S]*?<\/script>/gi, "")
+    .replace(/<style\b[\s\S]*?<\/style>/gi, "");
   const errors = [];
   const warnings = [];
 
@@ -113,8 +116,8 @@ async function main() {
   let stageCount = null;
   let slideCount = null;
   if (config) {
-    stageCount = countSimpleSelector(html, config.stageSelector);
-    slideCount = countSimpleSelector(html, config.slideSelector);
+    stageCount = countSimpleSelector(selectorMarkup, config.stageSelector);
+    slideCount = countSimpleSelector(selectorMarkup, config.slideSelector);
     if (stageCount === 0) errors.push(`Stage selector does not match static HTML: ${config.stageSelector}`);
     if (stageCount > 1) warnings.push(`Stage selector matches ${stageCount} elements: ${config.stageSelector}`);
     if (slideCount === 0) errors.push(`Slide selector does not match static HTML: ${config.slideSelector}`);

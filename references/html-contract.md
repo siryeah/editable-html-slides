@@ -3,10 +3,10 @@
 ## Preferred Contract
 
 ```html
-<div id="deckStage">
-  <section class="slide active visible">...</section>
-  <section class="slide">...</section>
-</div>
+<main data-ehs-stage>
+  <section data-ehs-slide class="slide active visible">...</section>
+  <section data-ehs-slide class="slide">...</section>
+</main>
 ```
 
 - The stage is the authored fixed-size canvas.
@@ -20,8 +20,8 @@ The injector writes `window.EDITABLE_HTML_SLIDES_CONFIG` before the runtime:
 
 ```js
 {
-  stageSelector: "#deckStage",
-  slideSelector: ".slide",
+  stageSelector: "[data-ehs-stage]",
+  slideSelector: "[data-ehs-slide]",
   editableSelector: "h1,h2,h3,p,li,.tag,.kicker",
   activeClass: "active",
   visibleClass: "visible",
@@ -38,68 +38,23 @@ The injector writes `window.EDITABLE_HTML_SLIDES_CONFIG` before the runtime:
 
 Use these stage candidates in order:
 
-1. `#deckStage`
-2. `[data-deck-stage]`
-3. `.deck-stage`
-4. `.presentation-stage`
+1. `[data-ehs-stage]`
+2. `#deckStage`
+3. `[data-deck-stage]`
+4. `.deck-stage`
+5. `.presentation-stage`
 
 Use these slide candidates in order:
 
-1. `.slide`
-2. `[data-slide]`
-3. `.presentation-slide`
-4. `.deck-slide`
+1. `[data-ehs-slide]`
+2. `.slide`
+3. `[data-slide]`
+4. `.presentation-slide`
+5. `.deck-slide`
 
 If detection is ambiguous, add explicit attributes or pass selectors on the command line. Do not guess based on all `<section>` elements when the document contains unrelated sections.
 
-## Existing Runtime Conflicts
-
-Search for:
-
-```text
-requestFullscreen
-fullscreenchange
-addEventListener("keydown"
-addEventListener("wheel"
-addEventListener("touchstart"
-prevBtn / nextBtn / pageIndicator
-contenteditable
-```
-
-If existing code handles the same events, choose one implementation. Prefer replacing old generic controls with this runtime while preserving deck-specific animation hooks.
-
-The runtime dispatches this event after navigation:
-
-```js
-window.addEventListener("ehs:slidechange", (event) => {
-  console.log(event.detail.index, event.detail.total);
-});
-```
-
-Use the event to reconnect deck-specific animations when necessary.
-
-## Visibility CSS
-
-The runtime adds active and visible classes but does not assume the source theme. Ensure the source has stable slide state rules such as:
-
-```css
-.slide {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-.slide.active,
-.slide.visible {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-}
-```
-
-Do not rely on a generic `.slide { display: none; }` rule when layout-specific classes can override `display`.
+For existing runtime conflicts, visibility CSS, and animation hooks, read [compatibility.md](compatibility.md).
 
 ## Saving And Assets
 

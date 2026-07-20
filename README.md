@@ -59,21 +59,23 @@ node scripts/verify-deck.mjs /path/to/presentation-editable.html
 推荐使用：
 
 ```html
-<div id="deckStage">
-  <section class="slide active visible">
+<main data-ehs-stage>
+  <section data-ehs-slide class="slide active visible">
     <h1>第一页</h1>
   </section>
-  <section class="slide">
+  <section data-ehs-slide class="slide">
     <h1>第二页</h1>
   </section>
-</div>
+</main>
 ```
 
 默认约定：
 
-- 舞台选择器：`#deckStage`
-- 页面选择器：`.slide`
+- 优先舞台选择器：`[data-ehs-stage]`
+- 优先页面选择器：`[data-ehs-slide]`
 - 设计尺寸：`1920 × 1080`
+
+旧结构中的 `#deckStage`、`.slide`、`[data-slide]` 等选择器仍会自动识别。
 
 非标准页面可以显式指定选择器：
 
@@ -171,7 +173,9 @@ editable-html-slides/
 │   ├── ppt-runtime.css
 │   └── ppt-runtime.js
 ├── examples/basic-deck.html
-├── references/html-contract.md
+├── references/
+│   ├── compatibility.md
+│   └── html-contract.md
 └── scripts/
     ├── inject-runtime.mjs
     └── verify-deck.mjs
@@ -179,7 +183,10 @@ editable-html-slides/
 
 ## 兼容性说明
 
-如果原页面已经实现键盘、滚轮、触摸或全屏控制，请先移除冲突逻辑，避免同一个事件被处理两次。详细接入规范见 [`references/html-contract.md`](references/html-contract.md)。
+如果原页面已经实现键盘、滚轮、触摸或全屏控制，注入命令会输出潜在冲突提示。请只保留一套控制逻辑，避免同一个事件被处理两次。
+
+- HTML 接入规范：[`references/html-contract.md`](references/html-contract.md)
+- 已有运行时兼容：[`references/compatibility.md`](references/compatibility.md)
 
 ## License
 

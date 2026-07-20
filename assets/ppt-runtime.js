@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "1.0.0";
+  const VERSION = "1.1.0";
   if (window.__EDITABLE_HTML_SLIDES_RUNTIME__) return;
   window.__EDITABLE_HTML_SLIDES_RUNTIME__ = VERSION;
 
